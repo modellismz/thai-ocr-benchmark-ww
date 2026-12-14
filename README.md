@@ -4,6 +4,17 @@ Run two checks independently. **Reliability** counts how often OCR returns usabl
 
 [Latest HTML report](reports/benchmark.html) · [Aggregate JSON](reports/baseline.json) · [Historical UC012.9 results](reports/uc0129.json)
 
+## Choose a workflow
+
+| Task | Start here |
+| --- | --- |
+| Check how often a PDF page returns text | [WW reliability commands](#reliability-on-your-pdfs) |
+| Compare OCR against human transcriptions | [ThaiOCRBench accuracy commands](#accuracy-on-thaiocrbench) |
+| Inspect the dataset and reader settings | [Configuration guide](configs/README.md) |
+| Interpret the saved scores | [Results guide](reports/README.md) |
+
+Run `make help` for a list of local commands. Before a live run, remove `--send` and check the printed OCR route and call budget. For the Gemini examples below, expect `OpenRouter (Google only)`.
+
 ## Setup
 
 Use Python 3.9+ and Make. Live runs require macOS with PDFKit, osascript, sips and curl. No pip packages are needed. From the repository root, run the offline tests and open the report path printed by the demo.
