@@ -114,12 +114,17 @@ def batch(pages, folder, system, name, key, direct, workers, budget, measure):
     return summary
 
 
+def route_name(system, direct):
+    if system == "flash-lite":
+        return "Gemini Developer API" if direct else "OpenRouter (Google only)"
+    return "Token Factory"
+
+
 def execute(measure, pages, jobs, run, keys, direct, workers, cap):
     if not pages or len(set(row[0] for row in pages)) != len(pages):
         raise ValueError("Empty input or duplicate page IDs.")
     budget = Budget(cap)
-    route = "Gemini Developer API" if direct else "OpenRouter (Google only)"
-    routes = [route if s == "flash-lite" else "Token Factory" for s, name in jobs]
+    routes = [route_name(system, direct) for system, _ in jobs]
     data = dict(title="Thai OCR benchmark", source=f"Live {measure} · {', '.join(dict.fromkeys(routes))}"
                 f" · {workers} workers · {len(pages)} pages", reliability=[], accuracy=[])
     save(run / "plan.json", dict(measure=measure, jobs=jobs, workers=workers,
