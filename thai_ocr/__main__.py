@@ -101,13 +101,15 @@ def main():
         low = sum(CALLS_PER_PAGE[s][0] for s, _ in jobs) * len(pages)
         high = sum(CALLS_PER_PAGE[s][1] for s, _ in jobs) * len(pages)
         print(f"{len(pages)} pages · {', '.join(n for _, n in jobs)} · {args.workers} workers")
+        direct = args.gemini == "direct"
+        routes = dict.fromkeys(runner.route_name(system, direct) for system in systems)
+        print("OCR route:", ", ".join(routes))
         print(f"First-pass plan {low} calls, upper bound {high}.", flush=True)
         if not args.send:
             print("Preview only. No OCR requests.")
             return
         if args.cap < low:
             raise ValueError("Cap below first-pass plan. Reduce --limit or select one system.")
-        direct = args.gemini == "direct"
         keys = runner.configure(ROOT / ".env", systems, direct)
     runs = datasets._directory(home / "runs")
     run = Path(tempfile.mkdtemp(prefix=cmd + "-", dir=runs))

@@ -1,7 +1,7 @@
 PYTHON ?= python3
 BENCH = $(PYTHON) -B -m thai_ocr
 export PDF EVIDENCE RELIABILITY ACCURACY
-.PHONY: setup demo test download accuracy reliability report replay
+.PHONY: setup demo test download accuracy reliability report replay help
 setup:
 	@$(PYTHON) -B -c 'import sys; assert sys.version_info >= (3,9), "Python 3.9+ required"; from thai_ocr import runner; print("Ready. Live image preparation requires macOS.")'
 demo:
@@ -21,3 +21,12 @@ report:
 replay:
 	@test -n "$$EVIDENCE" || { echo "Supply EVIDENCE=/private/archive/root (see README)"; exit 1; }
 	$(BENCH) replay "$$EVIDENCE"
+
+help:
+	@echo "make setup test demo   Check Python, run offline tests and render saved results"
+	@echo "make download          Fetch and verify public ThaiOCRBench data"
+	@echo "make accuracy          Preview the default accuracy comparison"
+	@echo "make reliability PDF=/path/to/file.pdf   Preview OCR on a PDF"
+	@echo "make report RELIABILITY=... ACCURACY=... Combine two local summaries"
+	@echo "make replay EVIDENCE=...                 Verify the historical archive"
+	@echo "See README.md for live commands and provider settings."

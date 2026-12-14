@@ -68,6 +68,8 @@ use-cases/**/*.csv.gz
 !configs/thaibench.jsonl
 *.json
 !configs/*.json
+configs/local.json
+configs/*.local.json
 !reports/baseline.json
 !reports/uc0129.json
 *.html

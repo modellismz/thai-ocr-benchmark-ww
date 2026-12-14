@@ -9,4 +9,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: make setup test demo
+      - name: Check Python and benchmark imports
+        run: make setup
+      - name: Run offline OCR tests on macOS
+        run: make test
+      - name: Render the saved benchmark report
+        run: make demo

@@ -10,6 +10,12 @@ Use the [README](README.md) for setup and the four live commands. Run from this 
 - The documented Gemini route needs `OPENROUTER_API_KEY`. Omitting the route selects direct Google. Never silently switch providers or models.
 - Keep credentials in environment variables or the ignored owner-only `.env`. Keep private runs outside Git in directories with mode 0700 and files with mode 0600. Never print keys, prompts or transcriptions.
 
+## Verify a comparison
+
+- Match the page IDs and input hashes across the two runs for each measure. Check the jobs and routes in each private `plan.json`.
+- Count requests from the attempts in the page receipts. Include retries and larger image reads. Reconcile that count with `calls` in `summary.json`.
+- Check that the score denominators agree across accuracy runs. Use the [results guide](reports/README.md) to recalculate the displayed percentages.
+
 ## Updating results
 
 Use the latest completed full run for each system and measure. Check the plan, page hashes, receipts, scores and costs. Exclude pilots and interrupted runs. Count failed pages in the denominator. Keep unmeasured costs null.
