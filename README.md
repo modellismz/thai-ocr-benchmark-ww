@@ -4,7 +4,9 @@ Compare Token Factory and Gemini Flash-Lite in four runs. **Reliability** measur
 
 ## One-time setup
 
-On a Mac with Python 3.9+ and Make, open Terminal in the repository folder.
+Open a terminal in the repository folder. You’ll need Python 3.9+ and Make. The examples use a Unix shell.
+
+To view the saved results on Linux or macOS, run `make demo`. To run fresh OCR, follow the steps below. The current PDF and image processing tools require macOS.
 
 1. Create a private `.env` file from [the example](.env.example). These commands preserve an existing file.
 
