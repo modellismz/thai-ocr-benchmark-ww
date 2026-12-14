@@ -1,0 +1,74 @@
+{
+  "title": "Thai OCR benchmark",
+  "source": "Saved UC012.9 runs \u00b7 Gemini via OpenRouter \u00b7 WW (679 pages) and ThaiOCRBench (197 pages). Optimized rules were tuned on part of this benchmark. These are separate experiments.",
+  "reliability": [
+    {
+      "name": "Typhoon R1",
+      "pages": 679,
+      "first": 667,
+      "success": 678,
+      "calls": 696,
+      "seconds": 439.4,
+      "cost_usd": null
+    },
+    {
+      "name": "Typhoon R2",
+      "pages": 679,
+      "first": 666,
+      "success": 679,
+      "calls": 694,
+      "seconds": 443.7,
+      "cost_usd": null
+    },
+    {
+      "name": "Gemini 3.5 Flash-Lite",
+      "pages": 679,
+      "first": 677,
+      "success": 677,
+      "calls": 681,
+      "seconds": 197.05,
+      "cost_usd": 1.5324798
+    }
+  ],
+  "accuracy": [
+    {
+      "name": "Registered",
+      "pages": 197,
+      "success": 197,
+      "characters": 268659,
+      "edits": 26541,
+      "cer": 0.09879066027938763,
+      "ordered_cer": 0.0954518553258964,
+      "ordered_edits": 25644,
+      "ordered_length": 268659,
+      "numbers": 2900,
+      "missed": 566
+    },
+    {
+      "name": "Optimized",
+      "pages": 197,
+      "success": 197,
+      "characters": 268659,
+      "edits": 18657,
+      "cer": 0.06944490971826739,
+      "ordered_cer": 0.08309046039775328,
+      "ordered_edits": 22323,
+      "ordered_length": 268659,
+      "numbers": 2900,
+      "missed": 133
+    },
+    {
+      "name": "Gemini 3.5 Flash-Lite",
+      "pages": 197,
+      "success": 197,
+      "characters": 268659,
+      "edits": 21630,
+      "cer": 0.08051098232331692,
+      "ordered_cer": 0.09186738579388742,
+      "ordered_edits": 24681,
+      "ordered_length": 268659,
+      "numbers": 2900,
+      "missed": 210
+    }
+  ]
+}
