@@ -80,6 +80,22 @@ class Workflow(unittest.TestCase):
             config.assert_not_called()
             read.assert_not_called()
 
+    def test_preview_identifies_the_selected_ocr_route(self):
+        cases = [
+            (["--system", "flash-lite"], "Gemini Developer API"),
+            (["--system", "flash-lite", "--gemini", "openrouter"], "OpenRouter (Google only)"),
+            (["--system", "optimized-qwen4"], "Token Factory"),
+            ([], "Token Factory, Gemini Developer API"),
+        ]
+        for flags, expected in cases:
+            args = ["bench", "--home", str(self.folder), "accuracy", *flags]
+            with self.subTest(flags=flags), patch.object(sys, "argv", args), \
+                    patch.object(datasets, "public_pages", return_value=self.pages), \
+                    patch("sys.stdout", io.StringIO()) as output, patch.object(runner, "configure") as config:
+                main()
+                self.assertIn(f"OCR route: {expected}", output.getvalue().splitlines())
+                config.assert_not_called()
+
     def test_qwen4_accuracy_preview_and_minimum_budget(self):
         args = ["bench", "--home", str(self.folder), "accuracy", "--system", "optimized-qwen4"]
         with patch.object(sys, "argv", args), patch.object(datasets, "public_pages", return_value=self.pages), \
