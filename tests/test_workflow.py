@@ -216,7 +216,10 @@ class Workflow(unittest.TestCase):
             (self.folder / name).write_bytes(b"x")
         expected = [self.folder / "a.PDF", self.folder / "b.pdf", self.pdf]
         self.assertEqual(pdf_files([self.folder]), sorted(expected))
-        self.assertEqual(pdf_files([self.folder / "*.pdf"]), [self.folder / "b.pdf", self.pdf])
+        wildcard = [self.folder / "b.pdf", self.pdf]
+        if os.name == "nt":  # Windows wildcards ignore case
+            wildcard = sorted(wildcard + [self.folder / "a.PDF"])
+        self.assertEqual(pdf_files([self.folder / "*.pdf"]), wildcard)
         self.assertEqual(pdf_files([self.pdf, self.folder / "b.pdf", self.pdf]), [self.pdf, self.folder / "b.pdf"])
         with self.assertRaisesRegex(ValueError, "No PDF files"):
             pdf_files([self.folder / "*.docx"])
