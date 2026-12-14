@@ -27,6 +27,13 @@ def _load(name, digest):
 CONFIG = _load("live_rotate.json", "5ced6baeec3c92dc1b12888d0a06feaf511f0e3aa5d2002d38818ea937665476")
 SETTINGS = _load("live_optimized.json", "f7a6d5743a7f73832fdd8ff7dce2f0fcdbf99841ed697ec712b99c5f64acc56c")
 READERS = SETTINGS["readers"]
+OPTIMIZED_READERS = {
+    "optimized": READERS,
+    "optimized-qwen4": {
+        name: dict(spec, model="qwen4-35b-a3b") if spec["model"] == READERS["qwen"]["model"] else spec
+        for name, spec in READERS.items()
+    },
+}
 ROUTE = {"endpoint": "https://example.invalid/v1/chat/completions",
          "extra": {"chat_template_kwargs": {"enable_thinking": False}}}
 PROMPTS = {CONFIG[r]["model"]: CONFIG[r]["prompt"] for r in ("primary", "second")}
@@ -137,8 +144,8 @@ def usable(text, fields):
     return isinstance(text, str) and bool(text.strip()) and fields.get("finish_reason") == "stop"
 
 
-def optimized_request(reader, image, key):
-    settings = READERS[reader]
+def optimized_request(reader, image, key, *, readers=READERS):
+    settings = readers[reader]
     picture = {"type": "image_url",
                "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(image).decode("ascii")}}
     body = {"model": settings["model"], "temperature": SETTINGS["temperature"], "max_tokens": settings["max_tokens"],
@@ -249,15 +256,15 @@ def _registered(pdf, check, key, reserve, attempts):
     return ""
 
 
-def _optimized(pdf, key, reserve, attempts):
+def _optimized(pdf, key, reserve, attempts, readers):
     images = {}
 
     def read(reader):
-        spec = READERS[reader]
+        spec = readers[reader]
         size = spec["long_side"]
         if size not in images:
             images[size] = render.image_for(pdf, spec, CONFIG["image"])
-        request = optimized_request(reader, images[size], key)
+        request = optimized_request(reader, images[size], key, readers=readers)
         return _token(request, spec["model"], reserve, attempts, role=reader, step=spec)
 
     readings = {name: read(name) for name in ("typhoon", "qwen")}
@@ -278,8 +285,8 @@ def recognize(pdf: Path, system: str, key: str, reserve, *, direct=False, attemp
     try:
         if system == "flash-lite":
             text = _lite(pdf, key, reserve, attempts, direct)
-        elif system == "optimized":
-            text = _optimized(pdf, key, reserve, attempts)
+        elif system in OPTIMIZED_READERS:
+            text = _optimized(pdf, key, reserve, attempts, OPTIMIZED_READERS[system])
         elif system in ("typhoon", "registered"):
             text = _registered(pdf, system == "registered", key, reserve, attempts)
         else:

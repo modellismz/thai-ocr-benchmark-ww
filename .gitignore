@@ -69,6 +69,7 @@ use-cases/**/*.csv.gz
 *.json
 !configs/*.json
 !reports/baseline.json
+!reports/uc0129.json
 *.html
 !reports/benchmark.html
 data/

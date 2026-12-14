@@ -52,6 +52,13 @@ class Workflow(unittest.TestCase):
         for row in data["accuracy"]:
             self.assertAlmostEqual(row["cer"], row["edits"] / row["characters"])
             self.assertEqual(row["pages"], 197)
+        self.assertNotIn("failed_ids", str(data))
+        summary = render(data).split("Document reliability")[0]
+        for expected in ["99.85%", "99.71%", "93.73%", "91.80%", "93.31%", "92.83%", "Qwen4"]:
+            self.assertIn(expected, summary)
+
+    def test_historical_replay_reference(self):
+        data = json.loads((BASELINE.parent / "uc0129.json").read_bytes())
         for expected in ["99.93%", "2.24×", "95.41%", "93.06%", "91.95%", "92.76%", "90.12%"]:
             self.assertIn(expected, render(data))
 
@@ -66,10 +73,24 @@ class Workflow(unittest.TestCase):
         with patch.object(sys, "argv", ["bench", "--home", str(self.folder), "accuracy"]), \
                 patch.object(datasets, "public_pages", return_value=self.pages), \
                 patch.object(runner, "configure") as config, patch.object(live, "recognize") as read, \
-                patch("sys.stdout", io.StringIO()):
+                patch("sys.stdout", io.StringIO()) as output:
             main()
+            self.assertIn("5 calls, upper bound 13", output.getvalue())
+            self.assertNotIn("Qwen4", output.getvalue())
             config.assert_not_called()
             read.assert_not_called()
+
+    def test_qwen4_accuracy_preview_and_minimum_budget(self):
+        args = ["bench", "--home", str(self.folder), "accuracy", "--system", "optimized-qwen4"]
+        with patch.object(sys, "argv", args), patch.object(datasets, "public_pages", return_value=self.pages), \
+                patch("sys.stdout", io.StringIO()) as output, patch.object(runner, "configure") as config:
+            main()
+            self.assertIn("Qwen4", output.getvalue())
+            self.assertIn("2 calls, upper bound 4", output.getvalue())
+            args.extend(["--send", "--cap", "1"])
+            with self.assertRaisesRegex(ValueError, "Cap below"):
+                main()
+            config.assert_not_called()
 
     def test_cap_under_concurrency(self):
         budget = runner.Budget(3)

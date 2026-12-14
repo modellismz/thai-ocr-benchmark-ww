@@ -13,8 +13,10 @@ from .replay import replay
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "reports/baseline.json"
-SYSTEMS = {"accuracy": ("registered", "optimized", "flash-lite"),
-           "reliability": ("typhoon", "flash-lite")}
+DEFAULT_SYSTEMS = {"accuracy": ("registered", "optimized", "flash-lite"),
+                   "reliability": ("typhoon", "flash-lite")}
+CALLS_PER_PAGE = {"typhoon": (1, 6), "registered": (2, 7), "optimized": (2, 4),
+                  "optimized-qwen4": (2, 4), "flash-lite": (1, 2)}
 
 
 def positive(value):
@@ -32,11 +34,13 @@ def arguments():
     sub.add_parser("download")
     sub.add_parser("replay").add_argument("evidence", type=Path)
     sub.add_parser("report").add_argument("summaries", nargs="+", type=Path)
-    for measure, options in SYSTEMS.items():
+    for measure, options in DEFAULT_SYSTEMS.items():
         p = sub.add_parser(measure)
         if measure == "reliability":
             p.add_argument("pdfs", type=Path, nargs="+")
             p.add_argument("--rounds", type=positive, default=2, help="Typhoon repetitions")
+        else:
+            options += ("optimized-qwen4",)
         p.add_argument("--system", choices=options)
         p.add_argument("--gemini", choices=("direct", "openrouter"), default="direct")
         p.add_argument("--limit", type=positive)
@@ -52,7 +56,7 @@ def combine(paths):
     for path in paths:
         part = json.loads(path.read_bytes())
         sources.append(part["source"])
-        for key in SYSTEMS:
+        for key in DEFAULT_SYSTEMS:
             if part.get(key):
                 if data[key]:
                     raise ValueError("Supply at most one summary per measure.")
@@ -69,7 +73,7 @@ def main():
         data = json.loads(BASELINE.read_bytes())
     elif cmd == "replay":
         data = replay(args.evidence)
-        if data != json.loads(BASELINE.read_bytes()):
+        if data != json.loads((ROOT / "reports/uc0129.json").read_bytes()):
             raise ValueError("Recalculation differs from the saved baseline.")
         print("Recalculated both tables from evidence. All counts and rates match.")
     elif cmd == "report":
@@ -81,10 +85,10 @@ def main():
     if cmd == "download":
         print("Verified public pages:", datasets.download(cache))
         return
-    if cmd in SYSTEMS:
+    if cmd in DEFAULT_SYSTEMS:
         if args.workers > 16 or (args.send and not args.cap):
             raise ValueError("Use 1–16 workers and set --cap for live requests.")
-        systems = (args.system,) if args.system else SYSTEMS[cmd]
+        systems = (args.system,) if args.system else DEFAULT_SYSTEMS[cmd]
         jobs = []
         for s in systems:
             if s == "typhoon":
@@ -94,8 +98,8 @@ def main():
         pages = (datasets.public_pages(cache) if cmd == "accuracy" else
                  [page for pdf in args.pdfs for page in datasets.pdf_pages(pdf, home / "pdfs")])
         pages = pages[:args.limit]
-        low = sum(2 if s in ("registered", "optimized") else 1 for s, _ in jobs) * len(pages)
-        high = sum({"typhoon": 6, "registered": 7, "optimized": 4, "flash-lite": 2}[s] for s, _ in jobs) * len(pages)
+        low = sum(CALLS_PER_PAGE[s][0] for s, _ in jobs) * len(pages)
+        high = sum(CALLS_PER_PAGE[s][1] for s, _ in jobs) * len(pages)
         print(f"{len(pages)} pages · {', '.join(n for _, n in jobs)} · {args.workers} workers")
         print(f"First-pass plan {low} calls, upper bound {high}.", flush=True)
         if not args.send:
@@ -108,7 +112,7 @@ def main():
     runs = datasets._directory(home / "runs")
     run = Path(tempfile.mkdtemp(prefix=cmd + "-", dir=runs))
     print("Output directory:", run, flush=True)
-    if cmd in SYSTEMS:
+    if cmd in DEFAULT_SYSTEMS:
         data = runner.execute(cmd, pages, jobs, run, keys, direct, args.workers, args.cap)
     html = render(data)
     runner.save(run / "summary.json", data)

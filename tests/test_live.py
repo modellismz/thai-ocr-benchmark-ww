@@ -82,10 +82,22 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(len(meta), 6)
 
     def test_optimized_disagreement_triggers_high_resolution(self):
-        text, meta = self.read("optimized", reply("a 1 b 2 c 3"), reply("d 4 e 5 f 6"),
-                               reply("a 1 b 2 c 3"), reply("a 1 b 2 c 3"))
-        self.assertTrue(text)
-        self.assertEqual([m["long_side"] for m in meta], [1680, 1680, 2380, 2380])
+        for system, qwen in [("optimized-qwen4", "qwen4-35b-a3b"), ("optimized", "qwen3.8-27b-fp8")]:
+            with self.subTest(system=system):
+                self.opener.reset_mock()
+                self.reserve.reset_mock()
+                text, meta = self.read(system, reply("a 1 b 2 c 3"), reply("d 4 e 5 f 6", model=qwen),
+                                       reply("a 1 b 2 c 3", model=qwen), reply("a 1 b 2 c 3"))
+                self.assertTrue(text)
+                self.assertEqual([m["long_side"] for m in meta], [1680, 1680, 2380, 2380])
+                expected = ["typhoon-ocr2-2b", qwen, qwen, "typhoon-ocr2-2b"]
+                self.assertEqual([m["model"] for m in meta], expected)
+                self.assertEqual([json.loads(c.args[0].data)["model"] for c in self.opener.open.call_args_list],
+                                 expected)
+
+    def test_qwen4_rejects_original_model_response(self):
+        text, meta = self.read("optimized-qwen4", reply("amount 42"), reply("amount 42", model="qwen3.8-27b-fp8"))
+        self.assertEqual((text, meta[-1]["state"]), ("", "stop"))
 
     def test_no_send_without_reservation(self):
         self.reserve.side_effect = RuntimeError("cap")

@@ -4,7 +4,7 @@ from . import scoring
 
 GEMINI = "Gemini 3.5 Flash-Lite"
 NAMES = {"registered": "Registered", "optimized": "Optimized", "flash-lite": GEMINI,
-         "typhoon": "Typhoon"}
+         "optimized-qwen4": "Typhoon + Qwen4 35B A3B (Optimized)", "typhoon": "Typhoon"}
 
 
 def accuracy(name, pairs):

@@ -1,6 +1,8 @@
 """Self-contained, offline HTML from aggregate OCR measurements."""
 from html import escape
 
+from .metrics import NAMES
+
 
 def _percent(rate):
     return f"{rate:.2%}" if rate is not None else "N/A"
@@ -64,7 +66,7 @@ def _reliability(runs):
 
 
 def _accuracy(runs):
-    table = _section("Accuracy", runs, [
+    measures = [
         ("Pages evaluated", lambda r: r["pages"]),
         ("Pages returned", lambda r: r["success"]),
         ("Text accuracy", lambda r: _percent(1 - r["cer"])),
@@ -73,7 +75,14 @@ def _accuracy(runs):
         ("Number miss rate", lambda r: _percent(r["missed"] / r["numbers"] if r["numbers"] else None)),
         ("Numbers missed", lambda r: f'{r["missed"]:,} / {r["numbers"]:,}'),
         ("Reading-order-sensitive CER", lambda r: _percent(r["ordered_cer"])),
-    ])
+    ]
+    if all("calls" in r and "seconds" in r for r in runs):
+        measures.extend([
+            ("API calls", lambda r: r["calls"]),
+            ("Runtime", lambda r: _time(r["seconds"])),
+            ("Cost (USD)", lambda r: _usd(r.get("cost_usd"))),
+        ])
+    table = _section("Accuracy", runs, measures)
     return ('<section><small>Human references</small><h2>ThaiOCRBench accuracy</h2>'
             '<p>Text accuracy is 100% minus character error rate (CER). The main score matches lines '
             'anywhere on the page. Ordered CER also penalizes changes in reading order.</p>' + table +
@@ -103,11 +112,13 @@ def _summary(reliability, accuracy):
                         'the throughput with Flash-Lite on the reliability workload.')
         notes.append(f'Reliability and mean runtime use Typhoon alone ({len(internal)} '
                      f'{"rounds" if len(internal) != 1 else "round"}). Cost is extrapolated from this workload.')
-    opt, flash = scores.get("Optimized"), scores.get("Gemini 3.5 Flash-Lite")
+    qwen4 = scores.get(NAMES["optimized-qwen4"])
+    opt = qwen4 or scores.get("Optimized")
+    flash = scores.get(NAMES["flash-lite"])
     if opt and flash and opt["pages"] == flash["pages"] and opt["numbers"] == flash["numbers"]:
         rows.append(("Text accuracy", 1 - opt["cer"], 1 - flash["cer"], _percent, 1))
         rows.append(("Number recall", _recall(opt), _recall(flash), _percent, 1))
-        notes.append("Accuracy uses optimized Typhoon + Qwen.")
+        notes.append("Accuracy uses optimized Typhoon + Qwen4." if qwen4 else "Accuracy uses optimized Typhoon + Qwen.")
         if internal:
             notes.append("These measurements do not establish end-to-end reliability for that two-model pipeline.")
     if not rows:
