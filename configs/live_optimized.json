@@ -1,0 +1,50 @@
+{
+  "readers": {
+    "typhoon": {
+      "model": "typhoon-ocr2-2b",
+      "prompt": {
+        "base": "typhoon-ocr2-2b",
+        "replace": "  1) For 'figure', the text field must be an empty string.\n",
+        "with": "  1) For 'figure', the text field must contain all text printed inside the figure (every number, label, axis value and legend entry), exactly as printed.\n",
+        "sha256": "20a9e7e7aba6511c04f7d91793f99f25a899b67510e0dc19a1a0974a9e05b6d9"
+      },
+      "max_tokens": 8000,
+      "long_side": 1680
+    },
+    "qwen": {
+      "model": "qwen3.8-27b-fp8",
+      "prompt": {
+        "base": "qwen3.8-27b-fp8",
+        "sha256": "d233c642a829efc98a07a680100aca6e9594264d2d9005854220d43aa61f3ada"
+      },
+      "max_tokens": 4096,
+      "long_side": 1680
+    },
+    "typhoon_large": {
+      "model": "typhoon-ocr2-2b",
+      "prompt": {
+        "same_as": "typhoon"
+      },
+      "max_tokens": 8000,
+      "long_side": 2380
+    },
+    "qwen_large": {
+      "model": "qwen3.8-27b-fp8",
+      "prompt": {
+        "same_as": "qwen"
+      },
+      "max_tokens": 8000,
+      "long_side": 2380,
+      "repetition_penalty": 1.05
+    }
+  },
+  "temperature": 0,
+  "timeout_seconds": 420,
+  "trigger": {
+    "numbers_differ_at_least": 3,
+    "extra_readers": [
+      "qwen_large",
+      "typhoon_large"
+    ]
+  }
+}

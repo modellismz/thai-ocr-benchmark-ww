@@ -1,0 +1,102 @@
+{
+  "settings_version": "ww-pipeline-v1",
+  "calls_per_page_cap": 7,
+  "timeout_seconds": 600,
+  "temperature": 0,
+  "stream": true,
+  "stream_include_usage": true,
+  "page_type": {
+    "thumb_width": 200,
+    "thumb_height": 283,
+    "dark_below": 160,
+    "ink_columns_over": 2,
+    "per_columns": 200,
+    "hard_at": 0.31,
+    "upright": {
+      "thumb_width": 424,
+      "thumb_height": 600,
+      "upright_at": 1.8
+    }
+  },
+  "image": {
+    "tool": "/usr/bin/sips",
+    "format": "jpeg",
+    "quality": 88,
+    "long_side": 1680
+  },
+  "primary": {
+    "model": "typhoon-ocr2-2b",
+    "prompt": {
+      "text": "- Extract layout information from the provided PDF image.\n- For each layout element, output its bbox, category, and the text content within the bbox.\n- Bbox format: [x1, y1, x2, y2].\n- Allowed layout categories: ['header', 'title', 'text', 'figure', 'table', 'formula', 'figure_caption', 'table_caption', 'formula_caption', 'figure_footnote', 'table_footnote', 'page_footnote', 'footer'].\n- Text extraction and formatting:\n  1) For 'figure', the text field must be an empty string.\n  2) For 'formula', format text as LaTeX.\n  3) For 'table', format text as HTML.\n  4) For all other categories (e.g., text, title), format text as Markdown.\n- The output text must be exactly the original text from the image, with no translation or rewriting.\n- Sort all layout elements in human reading order.\n- Final output must be a single JSON object.",
+      "order": "image, then text"
+    },
+    "max_tokens": 16384,
+    "guard": {
+      "fail_finish_reasons": [
+        "length"
+      ],
+      "max_output_tokens": 8000,
+      "max_repeated_share": 0.5,
+      "max_identical_run": 20,
+      "min_segment_chars": 8,
+      "require_layout_json": true
+    }
+  },
+  "second": {
+    "enabled": true,
+    "model": "qwen3.8-27b-fp8",
+    "prompt": {
+      "text": "Please output only the text content from the image without any additional descriptions or formatting.",
+      "order": "image, then text"
+    },
+    "max_tokens": 4096,
+    "guard": {
+      "fail_finish_reasons": [
+        "length"
+      ],
+      "max_output_tokens": 3600,
+      "max_repeated_share": 0.5,
+      "max_identical_run": 20,
+      "min_segment_chars": 8,
+      "require_layout_json": false
+    }
+  },
+  "stream_cut": {
+    "check_every_chunks": 32,
+    "identical_run": 50,
+    "periodic_tail_chars": 2000,
+    "min_segment_chars": 8
+  },
+  "hard_page_skips_plain_read": true,
+  "retry_ladder": [
+    {
+      "name": "rotated",
+      "rotate": 90,
+      "long_side": 2380
+    },
+    {
+      "name": "rotated_penalty",
+      "rotate": 90,
+      "long_side": 2380,
+      "repetition_penalty": 1.15,
+      "max_tokens": 8192
+    },
+    {
+      "name": "repetition_penalty",
+      "repetition_penalty": 1.15,
+      "max_tokens": 8192
+    },
+    {
+      "name": "larger_image",
+      "long_side": 2380
+    },
+    {
+      "name": "halves",
+      "overlap": 0.08
+    }
+  ],
+  "stitch": {
+    "window_lines": 12,
+    "min_run_chars": 6
+  }
+}

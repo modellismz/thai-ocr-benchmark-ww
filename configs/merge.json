@@ -1,0 +1,29 @@
+{
+  "order": [
+    "typhoon",
+    "typhoon_large",
+    "qwen",
+    "qwen_large"
+  ],
+  "trigger": {
+    "numbers_differ_at_least": 3,
+    "extra_readers": [
+      "qwen_large",
+      "typhoon_large"
+    ],
+    "note": "A page is triggered when Qwen's reading is unusable or the two first readings differ in at least this many numbers (counted with repeats). About 28% of ThaiOCRBench pages."
+  },
+  "plain_pick": {
+    "qwen_when_numbers_more_by": 5,
+    "note": "An untriggered page takes Typhoon's reading, or Qwen's when it holds at least this many more numbers."
+  },
+  "merge": {
+    "donors": [
+      "qwen",
+      "qwen_large"
+    ],
+    "digits_only": true,
+    "min_line_characters": 2,
+    "note": "On a triggered page the reading whose numbers the other readings confirm is kept (ties: the order above); then each donor line that holds a digit and has no approximate match in the text so far (best match costs over half the line) is appended."
+  }
+}

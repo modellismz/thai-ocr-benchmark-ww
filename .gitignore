@@ -1,0 +1,76 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+secrets-*.env
+*.key
+*.pem
+
+# Model artifacts and caches
+models/
+huggingface/
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+
+# Python and dependency environments
+.venv/
+envs/
+python/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Runtime state and evidence that may contain prompts
+logs/
+runs/
+pids/
+raw-responses/
+benchmark-results/
+*.log
+*.pid
+*.sqlite
+
+# Rendered, machine-local configuration
+config/rendered/
+config/local/
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+
+use-cases/**/LBM-PoV-*.pdf
+
+use-cases/**/*.xlsx
+use-cases/**/*.xls
+use-cases/**/*.csv.gz
+
+# Keep .qmd/index.yml tracked; ignore the database, its sidecars, logs and trust record.
+.qmd/*.sqlite*
+.qmd/logs/
+.qmd/trusted.json
+
+# Local documents, transcriptions, receipts and private datasets
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.txt
+*.zip
+*.tar*
+*.jsonl
+!configs/thaibench.jsonl
+*.json
+!configs/*.json
+!reports/baseline.json
+*.html
+!reports/benchmark.html
+data/
+private/
+.thai-ocr-benchmark/
